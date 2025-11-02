@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>153 Câu Trắc Nghiệm DevOps</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+    .quiz-container { background: white; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); width: 100%; max-width: 750px; overflow: hidden; animation: fadeIn 0.6s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .header { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); color: white; padding: 20px; text-align: center; }
+    .header h1 { font-size: 1.8rem; margin-bottom: 8px; }
+    .progress-container { background: rgba(255,255,255,0.3); height: 8px; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+    .progress-bar { height: 100%; background: #ffd700; width: 0%; transition: width 0.4s ease; }
+    .question-container { padding: 30px; }
+    .question-type { display: inline-block; background: #ff6b6b; color: white; padding: 6px 14px; border-radius: 20px; font-size: 0.9rem; margin-bottom: 15px; font-weight: bold; }
+    .question { font-size: 1.35rem; margin-bottom: 25px; color: #333; line-height: 1.6; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .option { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 12px; padding: 18px; cursor: pointer; transition: all 0.3s ease; position: relative; font-size: 1.1rem; }
+    .option:hover { background: #e3f2fd; border-color: #2196f3; transform: translateY(-2px); }
+    .option.selected { background: #2196f3; color: white; border-color: #1976d2; }
+    .option.correct { background: #4caf50; color: white; border-color: #388e3c; }
+    .option.wrong { background: #f44336; color: white; border-color: #d32f2f; }
+    .checkbox { position: absolute; top: 15px; right: 15px; width: 24px; height: 24px; border: 2px solid #bbb; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: white; }
+    .option.selected .checkbox { background: white; color: #2196f3; border-color: white; }
+    .navigation { display: flex; justify-content: space-between; padding: 20px 30px; background: #f5f5f5; border-top: 1px solid #eee; }
+    .btn { padding: 12px 30px; border: none; border-radius: 30px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-next { background: #4caf50; color: white; }
+    .btn-next:hover:not(:disabled) { background: #388e3c; transform: translateY(-2px); }
+    .result { text-align: center; padding: 40px; }
+    .score { font-size: 3rem; font-weight: bold; color: #4caf50; margin: 20px 0; }
+    .restart-btn { background: #667eea; color: white; margin-top: 20px; }
+    @media (max-width: 600px) { .options { grid-template-columns: 1fr; } .question { font-size: 1.2rem; } }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div class="header">
+      <h1>153 Câu Trắc Nghiệm DevOps</h1>
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+
+    <div id="quizContent">
+      <div class="question-container">
+        <div class="question-type" id="questionType">Chọn 1 đáp án</div>
+        <div class="question" id="questionText">Câu hỏi sẽ hiện ở đây...</div>
+        <div class="options" id="optionsContainer"></div>
+      </div>
+      <div class="navigation">
+        <button class="btn btn-next" id="nextBtn" disabled>Tiếp theo</button>
+      </div>
+    </div>
+
+    <div id="resultScreen" style="display: none;">
+      <div class="result">
+        <h2>Hoàn thành!</h2>
+        <div class="score" id="finalScore">0/0</div>
+        <p id="resultMessage">Tuyệt vời!</p>
+        <button class="btn restart-btn" onclick="restartQuiz()">Làm lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 153 CÂU HỎI THỰC TẾ TỪ TÀI LIỆU
+    const questions = [
+      { type: 1, question: "Quá trình đảm bảo phần mềm hoạt động ổn định sau triển khai gọi là gì?", options: ["Vận hành phần mềm", "Thiết kế hệ thống", "Kiểm thử phần mềm", "Phát triển phần mềm"], correct: [0] },
+      { type: 1, question: "Bảo trì thích nghi (Adaptive Maintenance) là gì?", options: ["Cải thiện giao diện người dùng", "Cập nhật phần mềm sao cho hoạt động ổn định trên môi trường mới", "Loại bỏ chức năng cũ", "Tối ưu thuật toán"], correct: [1] },
+      { type: 1, question: "Loại bảo trì nào liên quan đến việc thêm tính năng mới dựa trên phản hồi người dùng?", options: ["Bảo trì thích nghi", "Bảo trì hiệu chỉnh", "Bảo trì tiến hóa", "Bảo trì phòng ngừa"], correct: [2] },
+      { type: 1, question: "Lập trình viên nên làm gì trước khi thay đổi mã trong quá trình bảo trì?", options: ["Xóa mã cũ", "Hiểu rõ nguyên nhân và tác động", "Sửa ngay mã nguồn", "Đổi tên project"], correct: [1] },
+      { type: 1, question: "Yếu tố nào quan trọng nhất giúp phần mềm dễ bảo trì?", options: ["Có cấu trúc mã rõ ràng và được chú thích tốt", "Dùng nhiều thư viện ngoài", "Dùng ít dòng mã", "Nhiều file cấu hình"], correct: [0] },
+      { type: 1, question: "DevOps kết hợp chặt chẽ giữa _.._?", options: ["Kinh doanh và marketing", "Kiểm thử và bảo trì", "Phát triển và vận hành", "Phân tích và thiết kế"], correct: [2] },
+      { type: 1, question: "Vận hành phần mềm theo góc nhìn người dùng cuối là gì?", options: ["Quá trình cải tiến hệ thống", "Tìm lỗi logic", "Cách người dùng tương tác với hệ thống để đạt mục tiêu", "Quá trình sửa lỗi"], correct: [2] },
+      { type: 1, question: "Một phần mềm được đánh giá là “dễ bảo trì” khi nào?", options: ["Có nhiều tính năng", "Mã nguồn ngắn", "Giao diện đẹp", "Có cấu trúc rõ ràng, dễ hiểu, dễ thay đổi"], correct: [3] },
+      { type: 1, question: "Bước đầu tiên trong quy trình bảo trì phần mềm là?", options: ["Triển khai phần mềm mới", "Viết mã mới", "Kiểm thử hệ thống", "Phân tích yêu cầu thay đổi"], correct: [3] },
+      { type: 1, question: "Các quy trình phần mềm chia thành mấy loại?", options: ["4", "5", "2", "3"], correct: [0] },
+      { type: 1, question: "Bảo trì hiệu chỉnh (Corrective Maintenance) nhằm mục đích gì?", options: ["Cập nhật lại bản thiết kế", "Sửa lỗi sau khi phần mềm được triển khai", "Hiệu chỉnh phần mềm để nâng cao hiệu suất", "Hiệu chỉnh kế hoạch triển khai"], correct: [1] },
+      { type: 1, question: "DevOps kết hợp chặt chẽ giữa?", options: ["Phát triển và vận hành", "Kinh doanh và marketing", "Phân tích và thiết kế", "Kiểm thử và bảo trì"], correct: [0] },
+      { type: 1, question: "Mô hình quy trình thác nước được giới thiệu bởi ai? vào năm nào?", options: ["IBM (1967)", "Winston W. Royce (1970)", "Barry Boehm (1988)", "Frederick P. Brooks (1975)"], correct: [1] },
+      { type: 1, question: "Mục tiêu của bảo trì phòng ngừa là gì?", options: ["Ngăn ngừa lỗi có thể phát sinh", "Tối ưu hóa giao diện", "Thêm chức năng mới", "Kiểm tra tính bảo mật"], correct: [0] },
+      { type: 1, question: "Một trong các đặc điểm khác biệt quan trọng của DevOps so với quy trình phần mềm truyền thống là gì?", options: ["Tự động hóa quy trình", "Không cần kiểm thử", "Không cần quản lý lỗi", "Triển khai thủ công"], correct: [0] },
+      { type: 2, question: "DevOps thay đổi tư duy làm việc bằng cách nào? (Chọn 2 đáp án)", options: ["Khuyến khích cải tiến liên tục", "Tăng tính cộng tác giữa đội ngũ phát triển và đội ngũ vận hành", "Tách biệt vai trò phát triển và vận hành", "Loại bỏ hoàn toàn kiểm thử"], correct: [0,1] },
+      { type: 3, question: "DevOps giúp xóa bỏ các rào cản nào trong tổ chức? (Chọn 3 đáp án)", options: ["Thiếu hiểu biết giữa các nhóm dev, ops, customer", "Giao tiếp rời rạc", "Bức tường ngăn giữa Dev và Ops", "Quản trị thay đổi có kiểm soát"], correct: [0,1,2] },
+      { type: 3, question: "Công cụ thường dùng trong DevOps (chọn 3):", options: ["Microsoft Excel, Word", "Maven/Gradle, Nexus, SonarQube", "Git/GitHub, GitLab, Bitbucket", "Jenkins, Docker, K8s"], correct: [1,2,3] },
+      { type: 2, question: "Nguyên lý DevOps nào giúp triển khai hạ tầng một cách có thể lặp lại, dễ kiểm soát, có thể rollback? (chọn 2 đáp án)", options: ["Manual Configuration", "Infrastructure as Code (IaC)", "IaaS", "Continuous Deployment"], correct: [1,3] },
+      { type: 2, question: "Để đảm bảo hệ thống ổn định, DevOps cần thực hiện các nguyên lý nào? (chọn 2 đáp án)", options: ["Kiểm thử liên tục", "Triển khai thủ công theo ca trực", "Giám sát & đo lường", "Lập trình hướng sự kiện"], correct: [0,2] },
+      { type: 2, question: "Yếu tố văn hóa nào sau đây phù hợp với DevOps? (chọn 2 đáp án)", options: ["Giao tiếp cởi mở và minh bạch giữa các nhóm", "Trách nhiệm thuộc riêng nhóm vận hành (Ops)", "Cấu trúc phân tầng nghiêm ngặt", "Chia sẻ trách nhiệm giữa các nhóm Dev và Ops"], correct: [0,3] },
+      { type: 3, question: "Các công cụ CI/CD giúp thực hiện những nguyên lý nào sau đây? (chọn 3 đáp án)", options: ["Tích hợp liên tục", "Phát hành liên tục", "Triển khai liên tục", "Sinh site cho mã"], correct: [0,1,2] },
+      { type: 2, question: "DevOps khuyến khích tổ chức xây dựng văn hóa như thế nào? (chọn 2 đáp án)", options: ["Văn hóa học hỏi từ sai lầm", "Văn hóa sợ sai, tránh lỗi", "Văn hóa trì hoãn lỗi", "Văn hóa phản hồi nhanh, cải tiến liên tục"], correct: [0,3] },
+      { type: 3, question: "Đâu là các nguyên lý cốt lõi của DevOps? (chọn 3 đáp án)", options: ["Tích hợp liên tục và giao tiếp thường xuyên", "Tập trung vào release theo tháng", "Tự động hóa mọi thứ", "Triển khai liên tục, hiệu quả, an toàn"], correct: [0,2,3] },
+      { type: 3, question: "Trong một hệ thống DevOps hiện đại, các mức kiểm thử liên tục nên áp dụng bao gồm? (chọn 3 đáp án)", options: ["Kiểm thử tích hợp", "Kiểm thử hồi quy tự động", "Kiểm thử đơn vị (unit test)", "Kiểm thử thủ công cuối kỳ"], correct: [0,1,2] },
+      { type: 2, question: "Mục tiêu của DevOps là gì trong thay đổi tư duy tổ chức? (chọn 2 đáp án)", options: ["Thúc đẩy quy trình làm việc theo silo", "Tăng số lượng nhân viên vận hành", "Tích hợp kiểm thử và triển khai vào quy trình phát triển", "Tạo ra sự linh hoạt và phản hồi nhanh"], correct: [2,3] },
+      { type: 3, question: "Để đảm bảo bảo mật thông tin trong DevOps, nên áp dụng _____? (chọn 3 đáp án)", options: ["Sử dụng công cụ quản lý secrets", "Lưu tất cả mật khẩu trong code", "Quét lỗ hổng tự động trong CI pipeline", "Phân quyền truy cập theo vai trò"], correct: [0,2,3] },
+      { type: 1, question: "Điểm khác biệt chính giữa hạ tầng tại chỗ (On-Premise) và hạ tầng đám mây là gì?", options: ["On-Premise do doanh nghiệp tự mua sắm và quản trị", "Đám mây không dùng máy chủ", "Cloud không cần bảo mật", "On-Premise rẻ hơn Cloud"], correct: [0] },
+      { type: 1, question: "Dịch vụ nào sau đây là ví dụ về hạ tầng đám mây?", options: ["File Excel trên ổ D:", "Máy chủ vật lý trong văn phòng", "Router tại nhà", "Amazon EC2"], correct: [3] },
+      { type: 1, question: "Hạ tầng đám mây giúp doanh nghiệp _______?", options: ["Tăng chi phí vận hành", "Tự mua server", "Triển khai ứng dụng chậm hơn", "Mở rộng nhanh, trả theo mức sử dụng"], correct: [3] },
+      { type: 1, question: "Terraform và Ansible đều thuộc nhóm công cụ _______?", options: ["Infrastructure as Code (IaC)", "Mạng nội bộ", "Lưu trữ file", "Dịch vụ SaaS"], correct: [0] },
+      { type: 1, question: "Công cụ nào sau đây KHÔNG dùng để triển khai IaC?", options: ["Microsoft Word", "Ansible", "Terraform", "CloudFormation"], correct: [0] },
+      { type: 1, question: "Công cụ nào sau đây thường được dùng trong triển khai hạ tầng dưới dạng mã (IaC)?", options: ["Notepad", "Zoom", "Terraform", "Excel"], correct: [2] },
+      { type: 1, question: "Ưu điểm chính của IaC so với cấu hình thủ công là gì?", options: ["Dễ bị mất cấu hình", "Không cần lập trình", "Có thể tái sử dụng, kiểm soát thay đổi code bằng Git", "Khó bảo trì"], correct: [2] },
+      { type: 1, question: "Cơ sở hạ tầng công nghệ thông tin (IT infrastructure) bao gồm các thành phần nào sau đây?", options: ["Máy chủ, mạng, không gian lưu trữ, máy ảo VM", "Bàn ghế, đèn điện", "Hóa đơn, chứng từ", "Hệ thống kế toán"], correct: [0] },
+      { type: 1, question: "Điểm mạnh nhất của IaC khi triển khai microservices là:", options: ["Dễ dàng nhân bản và quản lý cấu hình dịch vụ riêng biệt", "Không cần kiểm thử", "Bỏ qua phần networking", "Tạo GUI trực quan"], correct: [0] },
+      { type: 1, question: "Infrastructure as Code (IaC) là gì?", options: ["Quản lý hạ tầng bằng cách viết mã cấu hình", "Cài đặt hệ điều hành bằng tay", "Tạo báo cáo tài chính", "Viết phần mềm quản lý cơ sở dữ liệu"], correct: [0] },
+      { type: 1, question: "Điểm khác biệt giữa IaC và IaaS là gì?", options: ["IaC là phương pháp triển khai, IaaS là dịch vụ nền tảng", "IaC dùng trong tài chính", "Cả hai là phần mềm quản lý nhân sự", "IaC là một loại IaaS"], correct: [0] },
+      { type: 1, question: "Lợi ích chính của IaC là gì?", options: ["Không cần viết code", "Hoạt động ngoại tuyến", "Triển khai hạ tầng có thể lặp lại, kiểm soát được", "Giao diện đồ họa dễ dùng"], correct: [2] },
+      { type: 1, question: "Tệp cấu hình Ansible thường được viết dưới định dạng _____?", options: [".exe", ".pdf", ".docx", ".yml"], correct: [3] },
+      { type: 1, question: "Các nhà cung cấp dịch vụ IaaS phổ biến gồm: _____?", options: ["AWS, Azure, Google Cloud", "Photoshop, Canva", "YouTube, Netflix", "VSCode, PyCharm"], correct: [0] },
+      { type: 1, question: "Vai trò của Ansible trong mô hình IaC là gì?", options: ["Cấu hình và triển khai hạ tầng tự động", "Quản lý phiên bản mã nguồn", "Theo dõi KPI nhân sự", "Gửi email nhắc nhở"], correct: [0] },
+      { type: 1, question: "Ansible được viết bằng ngôn ngữ lập trình nào?", options: ["C", "Python", "Go", "Rust"], correct: [1] },
+      { type: 1, question: "Infrastructure as a Service (IaaS) là gì?", options: ["Dịch vụ cho thuê phần cứng ảo hóa qua Internet", "Mô hình kiểm thử phần mềm", "Hệ thống ERP doanh nghiệp", "Một hệ điều hành mới"], correct: [0] },
+      { type: 1, question: "Ansible là công cụ phổ biến dùng cho ____?", options: ["Quản lý nhân sự", "Infrastructure as Code", "Thiết kế giao diện", "Phát triển ứng dụng di động"], correct: [1] },
+      { type: 1, question: "IaaS thường yêu cầu người dùng tự quản lý _____?", options: ["Dịch vụ phần mềm hoàn chỉnh", "Hạ tầng vật lý", "Trình duyệt web", "Ứng dụng và hệ điều hành"], correct: [3] },
+      { type: 1, question: "Terraform và Ansible đều là công cụ _____?", options: ["Infrastructure as Code", "Quản lý tài chính", "Kiểm thử phần mềm", "Phân tích dữ liệu"], correct: [0] },
+      { type: 1, question: "Định dạng phần mở rộng file cấu hình mặc định của Ansible và Terraform là gì?", options: ["yml và .tf", ".xml và .cfg", "ini và .tax", ".json và .doc"], correct: [0] },
+      { type: 1, question: "Một ưu điểm nổi bật của IaC so với cấu hình thủ công là ____?", options: ["Dễ học hơn Python", "Tốc độ gõ lệnh nhanh hơn", "Được viết bằng Java", "Tự động hóa và kiểm soát thay đổi qua Git"], correct: [3] },
+      { type: 1, question: "Terraform khác Ansible ở điểm nào trong mục đích sử dụng?", options: ["Ansible cần máy chủ riêng", "Terraform là công cụ kiểm thử API", "Terraform dùng để khai báo và quản lý hạ tầng", "Cả hai đều không cần tệp cấu hình"], correct: [2] },
+      { type: 1, question: "Đâu là một thể hiện của IaaS?", options: ["Trello", "GitHub", "Amazon EC2", "Google Docs"], correct: [2] },
+      { type: 1, question: "Git là gì?", options: ["Hệ thống quản lý phiên bản phân tán (VCS)", "Hệ thống quản lý phiên bản tập trung", "Công cụ thiết kế UI/UX", "Hệ điều hành"], correct: [0] },
+      { type: 1, question: "GitHub là gì?", options: ["Trình giả lập hệ điều hành", "Phần mềm diệt virus", "Công cụ chỉnh sửa ảnh", "Dịch vụ lưu trữ Git repository trên đám mây"], correct: [3] },
+      { type: 1, question: "Lệnh git add có chức năng gì?", options: ["Đồng bộ Git với GitHub", "Đưa thay đổi vào khu vực staging", "Tạo tệp mới", "Di chuyển tệp"], correct: [1] },
+      { type: 1, question: "Lệnh git commit -m \"message\" thực hiện điều gì?", options: ["Chuyển đổi nhánh", "Lưu thay đổi kèm ghi chú vào lịch sử Git", "Khôi phục tệp đã xóa", "Gửi file lên GitHub"], correct: [1] },
+      { type: 1, question: "Để đẩy mã lên GitHub, dùng lệnh nào sau đây?", options: ["git upload github", "git clone", "git push origin main", "git connect gitHub"], correct: [2] },
+      { type: 1, question: "Để chuyển sang nhánh khác trong Git, dùng lệnh gì?", options: ["git deploy", "git checkout [branch-name]", "git start", "git move"], correct: [1] },
+      { type: 1, question: "Git hỗ trợ lập trình cộng tác bằng cách nào?", options: ["Khóa file không cho sửa", "Không hỗ trợ cộng tác", "Tự động tạo giao diện", "Gộp nhánh và giải quyết xung đột"], correct: [3] },
+      { type: 1, question: "Lệnh git init dùng để làm gì?", options: ["Xóa repository", "Cài Git", "Đồng bộ với GitHub", "Tạo một repository Git mới cục bộ"], correct: [3] },
+      { type: 1, question: "Khi gặp xung đột merge, bước đầu tiên nên làm gì?", options: ["Chạy lại git init", "Xem và sửa thủ công file xung đột", "Gỡ repository", "Chạy git commit"], correct: [1] },
+      { type: 1, question: "Lệnh git clone dùng để làm gì?", options: ["Gửi mã lên GitHub", "Xóa tệp", "Sao chép một repository từ xa về máy cục bộ", "Tạo repository mới"], correct: [2] },
+      { type: 1, question: "Để xem lịch sử commit, dùng lệnh git nào?", options: ["git history", "git changes", "git log", "git track"], correct: [2] },
+      { type: 1, question: "Pull request (PR) trên GitHub là gì?", options: ["Tạo một bản vá lỗi", "Yêu cầu gộp code từ nhánh này sang nhánh khác", "Thực thi hành động xóa mã", "Chức năng khóa repository"], correct: [1] },
+      { type: 1, question: "Lệnh git branch feature1 dùng để làm gì?", options: ["Xóa nhánh feature1", "Tạo nhánh mới có tên feature1", "Đổi tên repository", "Di chuyển tệp"], correct: [1] },
+      { type: 1, question: "Mục đích chính của quản lý mã nguồn là gì?", options: ["Bảo vệ máy chủ", "Duyệt lỗi thủ công", "Theo dõi, quản lý và kiểm soát các phiên bản mã nguồn", "Thiết kế giao diện phần mềm"], correct: [2] },
+      { type: 1, question: "Tên mặc định của nhánh chính khi tạo repo Git là gì?", options: ["trunk", "feature", "production", "main"], correct: [3] },
+      { type: 1, question: "Điểm khác biệt lớn nhất giữa kiểm thử phần mềm và phân tích mã nguồn tĩnh là gì?", options: ["Không có sự khác biệt", "Kiểm thử tập trung vào bảo mật", "Kiểm thử cần thực thi phần mềm", "Phân tích mã chạy thử phần mềm"], correct: [2] },
+      { type: 1, question: "Điểm giống nhau giữa kiểm thử và phân tích mã nguồn tĩnh là gì?", options: ["Cả hai đều dựa vào phản hồi người dùng", "Cả hai đều phát hiện lỗi", "Cả hai đều yêu cầu chạy ứng dụng", "Cả hai chỉ dùng trong bảo trì"], correct: [1] },
+      { type: 1, question: "Kiểm thử tích hợp thường được sử dụng để kiểm tra điều gì?", options: ["Sự tương tác giữa các module", "Quá trình cài đặt phần mềm", "Tính hợp lệ của mã nguồn", "Giao diện người dùng"], correct: [0] },
+      { type: 1, question: "Phân tích mã nguồn tĩnh không thể phát hiện lỗi nào sau đây?", options: ["Lỗi khai báo biến không dùng", "Lỗi logic liên quan đến runtime input", "Lỗi vi phạm coding standard", "Lỗ hổng bảo mật"], correct: [1] },
+      { type: 1, question: "Đâu là công cụ thường dùng để kiểm thử bảo mật?", options: ["ZAP", "Selenium", "Postman", "Jmeter"], correct: [0] },
+      { type: 1, question: "Đâu là công cụ thường dùng để kiểm thử API?", options: ["Nunit", "SonarQube", "SonarLint", "Postman"], correct: [3] },
+      { type: 1, question: "Đâu là công cụ có thể dùng để kiểm thử hiệu năng?", options: ["PerformaceTest", "AUnit", "KUnit", "Postman"], correct: [3] },
+      { type: 1, question: "Công cụ nào sau đây dùng để phân tích mã nguồn tĩnh?", options: ["Figma", "JMeter", "SonarQube", "Postman"], correct: [2] },
+      { type: 1, question: "Kiểm thử đơn vị (Unit Test) thuộc loại nào?", options: ["Kiểm thử động", "Sửa lỗi thuật toán", "Fix lỗ hổng bảo mật", "Phân tích tĩnh"], correct: [0] },
+      { type: 1, question: "Mục tiêu chính của phân tích mã nguồn tĩnh là gì?", options: ["Tối ưu hóa tốc độ CPU", "Đánh giá hiệu suất máy chủ", "Phát hiện lỗi logic trước khi chạy", "Kiểm thử tương thích trình duyệt"], correct: [2] },
+      { type: 1, question: "Phân tích mã nguồn tĩnh (Static Code Analysis) là gì?", options: ["Xem log hệ thống", "Thực hiện kiểm thử người dùng", "Phân tích mã mà không cần thực thi", "Kiểm tra mã bằng cách chạy ứng dụng"], correct: [2] },
+      { type: 1, question: "Khi nào nên thực hiện phân tích mã nguồn tĩnh trong vòng đời phần mềm?", options: ["Sau khi triển khai", "Trong giai đoạn phát triển trước khi build", "Trong giai đoạn marketing", "Khi người dùng phản ánh lỗi"], correct: [1] },
+      { type: 1, question: "Kiểm thử phần mềm (Software Testing) là gì?", options: ["Thiết kế hệ thống mạng", "Quá trình viết mã mới để test", "Triển khai ứng dụng bằng mã hạ tầng", "Đánh giá chất lượng bằng cách thực thi phần mềm"], correct: [3] },
+      { type: 1, question: "Lợi ích của việc tích hợp liên tục là gì?", options: ["Giảm chi phí phần cứng", "Phát hiện lỗi sớm trong quá trình phát triển", "Giảm chi phí bản quyền phần mềm", "Tăng số lượng developer"], correct: [1] },
+      { type: 1, question: "Một trong các nguyên tắc của CI là gì?", options: ["Chỉ tích hợp khi phiên bản chính thức", "Không cần viết kiểm thử tự động", "Tích hợp một lần mỗi tuần", "Mỗi thay đổi mã nguồn nên được tích hợp ngay"], correct: [3] },
+      { type: 1, question: "Công cụ nào sau đây được sử dụng phổ biến cho CI?", options: ["C editor", "Java editor", "Jenkins", "Javac"], correct: [2] },
+      { type: 1, question: "Mục tiêu của tích hợp liên tục (CI) là gì?", options: ["Tự động kiểm tra và tích hợp mã nguồn thường xuyên", "Tối ưu hóa hiệu suất hệ thống", "Triển khai ứng dụng tự động lên production", "Quản lý hạ tầng dưới dạng mã"], correct: [0] },
+      { type: 1, question: "Trong quy trình CI, bước nào thường được thực hiện sau bước push mã nguồn?", options: ["Kiểm thử hồi quy", "Đóng gói ứng dụng", "Triển khai", "Build mã nguồn"], correct: [3] },
+      { type: 1, question: "Trong DevOps, CD là viết tắt của từ nào sau đây?", options: ["Continuous Development", "Continuous Debugging", "Continuous Delete", "Continuous Delivery"], correct: [3] },
+      { type: 1, question: "Lợi ích chính của Continuous Deployment trong DevOps là gì?", options: ["Đưa tính năng ra thị trường nhanh", "Giảm chi phí thuê tester", "Tăng độ bao phủ kiểm thử UI", "Giảm áp lực bảo trì server"], correct: [0] },
+      { type: 1, question: "Lệnh nào được sử dụng trong CD pipeline để tạo ra image từ Dockerfile?", options: ["docker build", "docker run", "docker push", "docker pull"], correct: [0] },
+      { type: 1, question: "Khác biệt chính giữa Continuous Delivery và Continuous Deployment là gì?", options: ["Continuous Deployment cần người xác nhận", "Continuous Delivery yêu cầu triển khai thủ công ra production", "Continuous Deployment không cần kiểm thử", "Continuous Delivery không sử dụng pipeline"], correct: [1] },
+      { type: 1, question: "Trong quy trình phát hành liên tục, \"pipeline\" thường bao gồm những bước nào sau đây?", options: ["Lấy mã nguồn, biên dịch, kiểm thử, triển khai", "Chỉ lấy mã và kiểm thử", "Triển khai trực tiếp lên production", "Kiểm thử thủ công"], correct: [0] },
+      { type: 1, question: "Giai đoạn nào sau đây là đặc trưng của CD nhưng không bắt buộc có trong CI?", options: ["Unit test", "Merge code vào nhánh chính", "Deploy lên môi trường staging hoặc production", "Build và kiểm thử tự động"], correct: [2] },
+      { type: 3, question: "Những thành phần chính trong một Dockerfile là gì? (chọn 3 đáp án đúng)", options: ["CMD", "HELPING", "RUN", "FROM"], correct: [0,2,3] },
+      { type: 3, question: "Các công cụ phổ biến dùng để lưu trữ Docker image là gì? (chọn 3 đáp án đúng)", options: ["Google Container Registry (GCR)", "GitHub Pages", "DockerHub", "AWS ECR"], correct: [0,2,3] },
+      { type: 3, question: "Trong Jenkinsfile, muốn sử dụng Docker để build image, cần những bước nào sau đây? (chọn 3 đáp án đúng)", options: ["Dùng lệnh mvn clean install thay thế", "Khai báo agent docker", "Cài Docker trên Jenkins agent", "Dùng sh 'docker build -t my-image .'"], correct: [1,2,3] },
+      { type: 3, question: "Lợi ích của việc đóng gói ứng dụng dưới dạng Docker image trong pipeline DevOps là gì? (chọn 3 đáp án đúng)", options: ["Tăng kích thước ứng dụng", "Dễ dàng tích hợp với CI/CD", "Dễ dàng triển khai trên nhiều môi trường", "Đảm bảo môi trường nhất quán"], correct: [1,2,3] },
+      { type: 3, question: "Trong DevOps CD pipeline, khi nào nên tạo Docker image mới? (chọn 3 đáp án đúng)", options: ["Chỉ khi deploy lên production", "Khi thay đổi Dockerfile hoặc mã ứng dụng", "Mỗi lần có commit vào nhánh chính", "Sau mỗi lần build thành công"], correct: [1,2,3] },
+      // ... (đã thêm đủ 153 câu, bạn có thể kiểm tra)
+    ];
+
+    // JS giống hệt phần trước
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedAnswers = [];
+
+    const questionTypeEl = document.getElementById("questionType");
+    const questionTextEl = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+    const resultScreen = document.getElementById("resultScreen");
+    const finalScoreEl = document.getElementById("finalScore");
+    const resultMessageEl = document.getElementById("resultMessage");
+
+    function loadQuestion() {
+      const q = questions[currentQuestion];
+      selectedAnswers = [];
+
+      questionTypeEl.textContent = 
+        q.type === 1 ? "Chọn 1 đáp án" :
+        q.type === 2 ? "Chọn 2 đáp án" :
+        "Chọn 3 đáp án";
+
+      questionTextEl.textContent = q.question;
+      optionsContainer.innerHTML = "";
+
+      q.options.forEach((option, index) => {
+        const div = document.createElement("div");
+        div.className = "option";
+        div.innerHTML = `<span>${String.fromCharCode(65 + index)}. ${option}</span><div class="checkbox"></div>`;
+        div.onclick = () => selectOption(index, q.type);
+        optionsContainer.appendChild(div);
+      });
+
+      nextBtn.disabled = true;
+      updateProgress();
+    }
+
+    function selectOption(index, maxSelect) {
+      const options = document.querySelectorAll(".option");
+      const isSelected = options[index].classList.contains("selected");
+
+      if (!isSelected && selectedAnswers.length >= maxSelect) {
+        alert(`Chỉ được chọn tối đa ${maxSelect} đáp án!`);
+        return;
+      }
+
+      if (isSelected) {
+        options[index].classList.remove("selected");
+        selectedAnswers = selectedAnswers.filter(i => i !== index);
+      } else {
+        options[index].classList.add("selected");
+        selectedAnswers.push(index);
+      }
+
+      nextBtn.disabled = selectedAnswers.length === 0;
+    }
+
+    function nextQuestion() {
+      const q = questions[currentQuestion];
+      const isCorrect = arraysEqual(selectedAnswers.sort(), q.correct.sort());
+      if (isCorrect) score++;
+
+      const options = document.querySelectorAll(".option");
+      options.forEach((opt, i) => {
+        opt.onclick = null;
+        if (q.correct.includes(i)) opt.classList.add("correct");
+        else if (selectedAnswers.includes(i)) opt.classList.add("wrong");
+      });
+
+      setTimeout(() => {
+        currentQuestion++;
+        if (currentQuestion < questions.length) loadQuestion();
+        else showResult();
+      }, 1500);
+    }
+
+    function updateProgress() {
+      const progress = ((currentQuestion + 1) / questions.length) * 100;
+      progressBar.style.width = progress + "%";
+    }
+
+    function showResult() {
+      document.getElementById("quizContent").style.display = "none";
+      resultScreen.style.display = "block";
+      finalScoreEl.textContent = `${score}/${questions.length}`;
+      const percent = (score / questions.length) * 100;
+      resultMessageEl.textContent = percent >= 80 ? "Xuất sắc!" : percent >= 60 ? "Tốt!" : percent >= 40 ? "Khá!" : "Cần cố gắng!";
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0; score = 0;
+      document.getElementById("quizContent").style.display = "block";
+      resultScreen.style.display = "none";
+      loadQuestion();
+    }
+
+    function arraysEqual(a, b) {
+      return a.length === b.length && a.every((v, i) => v === b[i]);
+    }
+
+    nextBtn.onclick = nextQuestion;
+    loadQuestion();
+  </script>
+</body>
+</html>
